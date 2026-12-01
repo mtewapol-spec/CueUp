@@ -39,6 +39,17 @@
     @media print {
       .no-print { display: none !important; }
       body { background-color: #ffffff; }
+      .assign-input {
+        border: none !important;
+        border-bottom: 1px dotted #64748b !important;
+        background: transparent !important;
+        padding-left: 2px !important;
+        padding-right: 2px !important;
+        border-radius: 0 !important;
+      }
+      .assign-input::placeholder {
+        color: transparent !important;
+      }
     }
   </style>
 </head>
@@ -76,7 +87,7 @@
         </div>
       </div>
 
-      <!-- ปุ่มเครื่องมือด้านขวา (รวมบรรทัดเดียวบนมือถือ) -->
+      <!-- ปุ่มเครื่องมือด้านขวา -->
       <div class="no-print flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button
           type="button"
@@ -142,7 +153,7 @@
       </div>
     </section>
 
-    <!-- แถบตัวกรองและสลับมุมมองตาราง (จัดให้กระชับ ไม่กินพื้นที่หน้าจอ) -->
+    <!-- แถบตัวกรองและสลับมุมมองตาราง -->
     <section class="no-print bg-white rounded-xl sm:rounded-2xl p-2.5 sm:p-4 border border-slate-200 shadow-xs space-y-2 sm:space-y-3">
       <!-- แถวที่ 1: ช่วงเวลา + สลับมุมมอง -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -190,7 +201,7 @@
           <input
             type="text"
             id="viewer-search"
-            placeholder="ค้นหาหัวข้อ, ผู้ติดต่อ, สถานที่..."
+            placeholder="ค้นหาหัวข้อ, ผู้รับมอบหมาย, ผู้ติดต่อ, สถานที่..."
             class="w-full pl-9 pr-8 py-1.5 sm:py-2 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-lg sm:rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
           />
           <button
@@ -249,13 +260,14 @@
         <table class="w-full text-left border-collapse block md:table">
           <thead class="hidden md:table-header-group">
             <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider font-heading">
-              <th class="py-3.5 px-5 whitespace-nowrap">วันที่</th>
-              <th class="py-3.5 px-4 whitespace-nowrap">เวลา</th>
-              <th class="py-3.5 px-4">หัวข้อนัดหมาย / รายละเอียด</th>
-              <th class="py-3.5 px-4 whitespace-nowrap">หมวดหมู่</th>
-              <th class="py-3.5 px-4 whitespace-nowrap">สถานที่ / ช่องทาง</th>
-              <th class="py-3.5 px-4 whitespace-nowrap">สถานะ</th>
-              <th class="no-print py-3.5 px-5 text-right whitespace-nowrap">ปฏิทิน</th>
+              <th class="py-3.5 px-4 whitespace-nowrap">วันที่</th>
+              <th class="py-3.5 px-3 whitespace-nowrap">เวลา</th>
+              <th class="py-3.5 px-3">หัวข้อนัดหมาย / รายละเอียด</th>
+              <th class="py-3.5 px-3 whitespace-nowrap">หมวดหมู่</th>
+              <th class="py-3.5 px-3 whitespace-nowrap">สถานที่ / ช่องทาง</th>
+              <th class="py-3.5 px-3 whitespace-nowrap">มอบหมาย</th>
+              <th class="py-3.5 px-3 whitespace-nowrap">สถานะ</th>
+              <th class="no-print py-3.5 px-4 text-right whitespace-nowrap">ปฏิทิน</th>
             </tr>
           </thead>
           <tbody id="schedule-table-body" class="block md:table-row-group divide-y divide-slate-200 md:divide-slate-100 text-sm">
@@ -309,6 +321,7 @@
       'use strict';
 
       const STORAGE_KEY = 'thai_appointments_v2';
+      const ASSIGNMENTS_KEY = 'thai_appointments_assignments_v1';
 
       const VALID_CATEGORIES = [
         'ประชุม',
@@ -358,6 +371,44 @@
         category: 'all',
         status: 'all'
       };
+
+      // ==================== จัดการข้อมูลผู้รับมอบหมาย (ที่ผู้ใช้ระบุเอง) ====================
+
+      function getAssignmentsMap() {
+        try {
+          const raw = localStorage.getItem(ASSIGNMENTS_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (err) {
+          console.error('อ่านข้อมูลการมอบหมายไม่สำเร็จ:', err);
+          return {};
+        }
+      }
+
+      function saveAssignment(id, value) {
+        const cleanVal = String(value || '').trim();
+        const map = getAssignmentsMap();
+        if (cleanVal) {
+          map[id] = cleanVal;
+        } else {
+          delete map[id];
+        }
+
+        try {
+          localStorage.setItem(ASSIGNMENTS_KEY, JSON.stringify(map));
+        } catch (err) {
+          console.error('บันทึกข้อมูลการมอบหมายไม่สำเร็จ:', err);
+        }
+
+        const target = appointments.find((a) => a.id === id);
+        if (target) {
+          target.assignedTo = cleanVal;
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appointments));
+          } catch (e) { /* ข้ามหากพื้นที่เต็ม */ }
+        }
+      }
 
       // ==================== ตรวจสอบโหมดการเชื่อมต่อ ====================
 
@@ -454,9 +505,12 @@
         return 'pending';
       }
 
-      function normalizeAppointmentRecord(raw, idx = 0) {
+      function normalizeAppointmentRecord(raw, idx = 0, assignmentsMap = {}) {
+        const id = raw.id ? String(raw.id) : `apt_${Date.now()}_${idx}`;
+        const serverAssigned = raw.assignedTo || raw.assignee || raw.delegate || '';
+        const localAssigned = assignmentsMap[id] !== undefined ? assignmentsMap[id] : '';
         return {
-          id: raw.id ? String(raw.id) : `apt_${Date.now()}_${idx}`,
+          id,
           title: raw.title ? String(raw.title).trim() : 'ไม่มีหัวข้อ',
           category: normalizeCategory(raw.category),
           date: normalizeDateStr(raw.date),
@@ -464,6 +518,7 @@
           endTime: normalizeTimeStr(raw.endTime),
           contact: raw.contact ? String(raw.contact).trim() : '',
           location: raw.location ? String(raw.location).trim() : '',
+          assignedTo: String(localAssigned || serverAssigned || '').trim(),
           status: normalizeStatus(raw.status),
           note: raw.note !== undefined && raw.note !== null
             ? String(raw.note).trim()
@@ -520,8 +575,9 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return [];
           const parsed = JSON.parse(raw);
+          const assignmentsMap = getAssignmentsMap();
           return Array.isArray(parsed)
-            ? parsed.map((item, idx) => normalizeAppointmentRecord(item, idx))
+            ? parsed.map((item, idx) => normalizeAppointmentRecord(item, idx, assignmentsMap))
             : [];
         } catch (err) {
           console.error('อ่านข้อมูลจาก LocalStorage ไม่สำเร็จ:', err);
@@ -531,6 +587,7 @@
 
       async function loadAppointments() {
         const refreshIcon = document.getElementById('viewer-refresh-icon');
+        const assignmentsMap = getAssignmentsMap();
 
         if (isOnlineMode()) {
           isLoading = true;
@@ -552,7 +609,7 @@
               ? data
               : (Array.isArray(data.appointments) ? data.appointments : []);
 
-            appointments = rawList.map((item, idx) => normalizeAppointmentRecord(item, idx));
+            appointments = rawList.map((item, idx) => normalizeAppointmentRecord(item, idx, assignmentsMap));
 
             try {
               localStorage.setItem(STORAGE_KEY, JSON.stringify(appointments));
@@ -597,7 +654,7 @@
             if (state.status !== 'all' && item.status !== state.status) return false;
 
             if (q) {
-              const searchable = [item.title, item.category, item.contact, item.location, item.note]
+              const searchable = [item.title, item.category, item.contact, item.location, item.assignedTo, item.note]
                 .filter(Boolean)
                 .join(' ')
                 .toLowerCase();
@@ -623,6 +680,53 @@
         return `<span class="text-xs sm:text-sm text-slate-700 break-words">${escapeHtml(trimmed)}</span>`;
       }
 
+      function renderAssignField(item, compactDesktop = false) {
+        const hasValue = Boolean(item.assignedTo && item.assignedTo.trim());
+        if (compactDesktop) {
+          return `
+            <div class="relative flex items-center min-w-[155px] max-w-[200px]">
+              <input
+                type="text"
+                data-assign-id="${escapeHtml(item.id)}"
+                value="${escapeHtml(item.assignedTo || '')}"
+                placeholder="มอบหมาย....."
+                aria-label="มอบหมายผู้รับผิดชอบ"
+                class="assign-input w-full pr-6 pl-2.5 py-1 text-xs font-medium rounded-lg border transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/30 ${
+                  hasValue
+                    ? 'bg-indigo-50/70 border-indigo-200 text-indigo-900 font-semibold'
+                    : 'bg-slate-50/80 border-dashed border-slate-300 text-slate-700 hover:border-indigo-300 focus:bg-white focus:border-solid focus:border-indigo-500'
+                }"
+              />
+              <span class="assign-saved-badge pointer-events-none absolute right-1.5 text-[10px] font-bold text-emerald-600 transition-opacity duration-300 opacity-0">✓</span>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="mt-2 flex items-center gap-2 rounded-lg px-2.5 py-1.5 border transition-colors ${
+            hasValue
+              ? 'bg-indigo-50/60 border-indigo-200/80'
+              : 'bg-slate-50/80 border-dashed border-slate-300'
+          }" data-assign-box="${escapeHtml(item.id)}">
+            <span class="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 shrink-0">
+              <svg class="w-3.5 h-3.5 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+              <span>มอบหมาย:</span>
+            </span>
+            <input
+              type="text"
+              data-assign-id="${escapeHtml(item.id)}"
+              value="${escapeHtml(item.assignedTo || '')}"
+              placeholder="ระบุผู้รับมอบหมาย....."
+              aria-label="มอบหมายผู้รับผิดชอบ"
+              class="assign-input flex-1 min-w-0 bg-transparent border-b border-dotted border-slate-400 focus:border-solid focus:border-indigo-600 px-1 py-0.5 text-base sm:text-xs font-semibold text-indigo-950 placeholder:font-normal placeholder:text-slate-400 focus:outline-none"
+            />
+            <span class="assign-saved-badge text-[11px] font-semibold text-emerald-600 shrink-0 transition-opacity duration-300 opacity-0">✓ บันทึก</span>
+          </div>
+        `;
+      }
+
       function buildGoogleCalendarUrl(item) {
         const cleanDate = item.date.replace(/-/g, '');
         const cleanStart = item.startTime.replace(/:/g, '').padEnd(4, '0');
@@ -632,6 +736,7 @@
         const end = `${cleanDate}T${cleanEnd}00`;
         const details = [
           `หมวดหมู่: ${item.category}`,
+          item.assignedTo ? `มอบหมาย: ${item.assignedTo}` : '',
           item.contact ? `ผู้ติดต่อ: ${item.contact}` : '',
           item.note ? `หมายเหตุ: ${item.note}` : ''
         ]
@@ -694,7 +799,7 @@
               return `
                 <tr class="block md:table-row p-3.5 md:p-0 hover:bg-slate-50/90 transition-colors ${isToday ? 'bg-indigo-50/30 md:bg-indigo-50/25' : ''} ${isCanceled ? 'opacity-60' : ''}">
                   <!-- 1. วันที่ (บนมือถือรวม วันที่ + เวลา + สถานะ ไว้ในบรรทัดเดียว ไม่ต้องเลื่อนข้าง) -->
-                  <td class="block md:table-cell md:py-4 md:px-5 align-top md:whitespace-nowrap mb-2 md:mb-0">
+                  <td class="block md:table-cell md:py-3.5 md:px-4 align-top md:whitespace-nowrap mb-2 md:mb-0">
                     <div class="flex items-center justify-between gap-2 flex-wrap md:block">
                       <div class="flex items-center gap-1.5 flex-wrap md:block">
                         <span class="font-bold md:font-semibold text-slate-900 text-xs sm:text-sm">${formatThaiDate(item.date)}</span>
@@ -716,14 +821,14 @@
                   </td>
 
                   <!-- 2. เวลา (แสดงบนจอคอมพิวเตอร์) -->
-                  <td class="hidden md:table-cell py-4 px-4 align-top whitespace-nowrap">
-                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs sm:text-sm font-semibold">
+                  <td class="hidden md:table-cell py-3.5 px-3 align-top whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-semibold">
                       ${escapeHtml(item.startTime)} - ${escapeHtml(item.endTime)} น.
                     </span>
                   </td>
 
-                  <!-- 3. หัวข้อนัดหมาย + ผู้ติดต่อ + สถานที่(มือถือ) + หมายเหตุ -->
-                  <td class="block md:table-cell md:py-4 md:px-4 align-top md:min-w-[230px]">
+                  <!-- 3. หัวข้อนัดหมาย + ผู้ติดต่อ + สถานที่(มือถือ) + หมายเหตุ + ช่องมอบหมาย(มือถือ) -->
+                  <td class="block md:table-cell md:py-3.5 md:px-3 align-top md:min-w-[220px]">
                     <div class="font-bold text-sm sm:text-base md:text-sm text-slate-900 leading-snug break-words ${isCanceled ? 'line-through' : ''}">
                       ${escapeHtml(item.title)}
                     </div>
@@ -740,29 +845,38 @@
                         ? `<div class="text-xs text-slate-600 mt-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100 leading-relaxed break-words">${escapeHtml(item.note)}</div>`
                         : ''
                     }
+                    <!-- ช่องมอบหมายบนมือถือ -->
+                    <div class="md:hidden">
+                      ${renderAssignField(item, false)}
+                    </div>
                   </td>
 
                   <!-- 4. หมวดหมู่ (แสดงบนจอคอมพิวเตอร์) -->
-                  <td class="hidden md:table-cell py-4 px-4 align-top whitespace-nowrap">
+                  <td class="hidden md:table-cell py-3.5 px-3 align-top whitespace-nowrap">
                     <span class="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-lg border ${catClass}">
                       ${escapeHtml(item.category)}
                     </span>
                   </td>
 
                   <!-- 5. สถานที่ / ช่องทาง (แสดงบนจอคอมพิวเตอร์) -->
-                  <td class="hidden md:table-cell py-4 px-4 align-top">
+                  <td class="hidden md:table-cell py-3.5 px-3 align-top">
                     ${renderLocationCell(item.location)}
                   </td>
 
-                  <!-- 6. สถานะ (แสดงบนจอคอมพิวเตอร์) -->
-                  <td class="hidden md:table-cell py-4 px-4 align-top whitespace-nowrap">
+                  <!-- 6. มอบหมาย (แสดงบนจอคอมพิวเตอร์) -->
+                  <td class="hidden md:table-cell py-3.5 px-3 align-top">
+                    ${renderAssignField(item, true)}
+                  </td>
+
+                  <!-- 7. สถานะ (แสดงบนจอคอมพิวเตอร์) -->
+                  <td class="hidden md:table-cell py-3.5 px-3 align-top whitespace-nowrap">
                     <span class="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-full border ${statusClass}">
                       ${escapeHtml(statusText)}
                     </span>
                   </td>
 
-                  <!-- 7. แถบล่างบนมือถือ (หมวดหมู่ + ปุ่มเพิ่มปฏิทิน) / ปุ่มปฏิทินบนจอคอมพิวเตอร์ -->
-                  <td class="block md:table-cell md:py-4 md:px-5 align-top md:text-right whitespace-nowrap mt-2.5 pt-2 border-t border-slate-100 md:mt-0 md:pt-4 md:border-t-0">
+                  <!-- 8. แถบล่างบนมือถือ (หมวดหมู่ + ปุ่มเพิ่มปฏิทิน) / ปุ่มปฏิทินบนจอคอมพิวเตอร์ -->
+                  <td class="block md:table-cell md:py-3.5 md:px-4 align-top md:text-right whitespace-nowrap mt-2.5 pt-2 border-t border-slate-100 md:mt-0 md:pt-3.5 md:border-t-0">
                     <div class="flex items-center justify-between md:justify-end gap-2">
                       <span class="md:hidden inline-flex items-center px-2 py-0.5 text-[11px] font-semibold rounded-md border ${catClass}">
                         ${escapeHtml(item.category)}
@@ -821,7 +935,7 @@
                         const isCanceled = item.status === 'cancelled';
 
                         return `
-                          <div class="relative p-3.5 pl-4.5 sm:p-5 sm:pl-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 hover:bg-slate-50/70 transition-colors ${isCanceled ? 'opacity-65' : ''}">
+                          <div class="relative p-3.5 pl-4.5 sm:p-5 sm:pl-6 flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 sm:gap-4 hover:bg-slate-50/70 transition-colors ${isCanceled ? 'opacity-65' : ''}">
                             <div class="absolute inset-y-0 left-0 w-1.5 ${barColor}"></div>
 
                             <div class="space-y-1.5 flex-1 min-w-0">
@@ -857,9 +971,12 @@
                                   ? `<p class="text-xs text-slate-600 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100 leading-relaxed break-words">${escapeHtml(item.note)}</p>`
                                   : ''
                               }
+
+                              <!-- ช่องมอบหมายที่ผู้ใช้สามารถระบุเองได้ -->
+                              ${renderAssignField(item, false)}
                             </div>
 
-                            <div class="no-print shrink-0 flex justify-end">
+                            <div class="no-print shrink-0 flex justify-end sm:pt-1">
                               <a
                                 href="${buildGoogleCalendarUrl(item)}"
                                 target="_blank"
@@ -884,7 +1001,59 @@
 
       // ==================== ผูกเหตุการณ์ (EVENT LISTENERS) ====================
 
+      function handleAssignInputUpdate(inputEl) {
+        const id = inputEl.dataset.assignId;
+        if (!id) return;
+
+        const val = inputEl.value;
+        saveAssignment(id, val);
+
+        const hasValue = Boolean(val.trim());
+        const box = inputEl.closest('[data-assign-box]');
+        if (box) {
+          box.classList.toggle('bg-indigo-50/60', hasValue);
+          box.classList.toggle('border-indigo-200/80', hasValue);
+          box.classList.toggle('bg-slate-50/80', !hasValue);
+          box.classList.toggle('border-dashed', !hasValue);
+          box.classList.toggle('border-slate-300', !hasValue);
+        } else {
+          // ช่องในตารางเดสก์ท็อป
+          inputEl.classList.toggle('bg-indigo-50/70', hasValue);
+          inputEl.classList.toggle('border-indigo-200', hasValue);
+          inputEl.classList.toggle('text-indigo-900', hasValue);
+          inputEl.classList.toggle('font-semibold', hasValue);
+          inputEl.classList.toggle('bg-slate-50/80', !hasValue);
+          inputEl.classList.toggle('border-dashed', !hasValue);
+          inputEl.classList.toggle('border-slate-300', !hasValue);
+        }
+
+        const badge = inputEl.parentElement && inputEl.parentElement.querySelector('.assign-saved-badge');
+        if (badge) {
+          badge.classList.remove('opacity-0');
+          badge.classList.add('opacity-100');
+          clearTimeout(inputEl._savedTimer);
+          inputEl._savedTimer = setTimeout(() => {
+            badge.classList.remove('opacity-100');
+            badge.classList.add('opacity-0');
+          }, 1500);
+        }
+      }
+
       function bindEvents() {
+        // บันทึกค่าในช่อง "มอบหมาย" อัตโนมัติเมื่อพิมพ์หรือแก้ไข
+        document.addEventListener('input', (e) => {
+          if (e.target && e.target.matches('.assign-input')) {
+            handleAssignInputUpdate(e.target);
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && e.target && e.target.matches('.assign-input')) {
+            e.preventDefault();
+            e.target.blur();
+          }
+        });
+
         const refreshBtn = document.getElementById('btn-viewer-refresh');
         if (refreshBtn) {
           refreshBtn.addEventListener('click', () => {
@@ -979,7 +1148,7 @@
         });
 
         window.addEventListener('storage', (e) => {
-          if (e.key === STORAGE_KEY) {
+          if (e.key === STORAGE_KEY || e.key === ASSIGNMENTS_KEY) {
             appointments = loadFromLocalStorage();
             renderSchedule();
           }
