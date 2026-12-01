@@ -31,17 +31,10 @@
       background-color: #f8fafc;
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
     }
     h1, h2, h3, h4, .font-heading {
       font-family: 'Prompt', sans-serif;
-    }
-    /* ซ่อน Scrollbar แนวนอนสำหรับแท็บเลื่อนบนมือถือ */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
     }
     @media print {
       .no-print { display: none !important; }
@@ -52,11 +45,11 @@
 <body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900 pb-8 sm:pb-12">
 
   <!-- ==================== ส่วนหัวตารางนัดหมาย (HEADER) ==================== -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 sm:py-4 flex items-center justify-between gap-2.5 sm:gap-4">
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-4">
       <!-- โลโก้ + ชื่อหน้า + วันที่เวลา -->
       <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
-        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white flex items-center justify-center shadow-md shadow-indigo-200 shrink-0">
+        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white flex items-center justify-center shadow-sm shadow-indigo-200 shrink-0">
           <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
             <line x1="16" y1="2" x2="16" y2="6"></line>
@@ -66,16 +59,16 @@
         </div>
 
         <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-            <h1 class="text-base sm:text-2xl font-bold text-slate-900 font-heading leading-tight truncate">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <h1 class="text-sm sm:text-xl lg:text-2xl font-bold text-slate-900 font-heading leading-tight truncate">
               ตารางนัดหมายและกำหนดการ
             </h1>
             <span id="viewer-sync-badge" class="no-print inline-flex items-center gap-1 px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold bg-slate-100 text-slate-700 rounded-full shrink-0">
               <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-slate-400"></span>
-              <span>กำลังเชื่อมต่อ...</span>
+              <span>เชื่อมต่อ...</span>
             </span>
           </div>
-          <div class="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-sm text-slate-500 mt-0.5 truncate">
+          <div class="flex items-center gap-1.5 text-[11px] sm:text-sm text-slate-500 mt-0.5 truncate">
             <span id="live-thai-date" class="truncate">กำลังโหลดวันที่...</span>
             <span class="shrink-0">•</span>
             <span id="live-clock" class="font-semibold text-indigo-600 font-heading shrink-0">--:--:-- น.</span>
@@ -83,7 +76,7 @@
         </div>
       </div>
 
-      <!-- ปุ่มเครื่องมือด้านขวา -->
+      <!-- ปุ่มเครื่องมือด้านขวา (รวมบรรทัดเดียวบนมือถือ) -->
       <div class="no-print flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button
           type="button"
@@ -102,6 +95,7 @@
           type="button"
           onclick="window.print()"
           title="พิมพ์ตาราง"
+          aria-label="พิมพ์ตาราง"
           class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer"
         >
           <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -112,7 +106,7 @@
 
         <a
           href="admin_portal_1.2.html"
-          class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-2 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-semibold text-white bg-slate-800 hover:bg-slate-900 active:bg-slate-950 rounded-xl shadow-sm transition-colors"
+          class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-2 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-semibold text-white bg-slate-800 hover:bg-slate-900 active:bg-slate-950 rounded-xl shadow-xs transition-colors"
         >
           <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
@@ -126,98 +120,68 @@
   </header>
 
   <!-- ==================== เนื้อหาตารางนัดหมาย (MAIN CONTENT) ==================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-4 sm:space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-6 space-y-3 sm:space-y-5">
 
-    <!-- การ์ดสรุปภาพรวมกำหนดการ -->
-    <section aria-label="สรุปภาพรวมกำหนดการ" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
-      <div class="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-slate-200/90 shadow-sm flex items-center justify-between">
-        <div>
-          <p class="text-xs sm:text-sm font-medium text-slate-500">นัดหมายวันนี้</p>
-          <p id="view-stat-today" class="text-xl sm:text-3xl font-bold text-indigo-600 mt-0.5 sm:mt-1 font-heading">0</p>
-        </div>
-        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="10"></circle>
-            <polyline points="12 6 12 12 16 14"></polyline>
-          </svg>
-        </div>
+    <!-- แถบสรุปภาพรวมกำหนดการแบบกระชับ 4 ช่องใน 1 แถว -->
+    <section aria-label="สรุปภาพรวมกำหนดการ" class="grid grid-cols-4 gap-1.5 sm:gap-4">
+      <div class="bg-white rounded-xl sm:rounded-2xl px-2.5 py-2 sm:p-4 border border-slate-200/90 shadow-xs text-center sm:text-left">
+        <p class="text-[11px] sm:text-sm font-medium text-slate-500 truncate">วันนี้</p>
+        <p id="view-stat-today" class="text-lg sm:text-2xl lg:text-3xl font-bold text-indigo-600 leading-tight mt-0.5 font-heading">0</p>
       </div>
-
-      <div class="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-slate-200/90 shadow-sm flex items-center justify-between">
-        <div>
-          <p class="text-xs sm:text-sm font-medium text-slate-500">รอดำเนินการ</p>
-          <p id="view-stat-pending" class="text-xl sm:text-3xl font-bold text-amber-600 mt-0.5 sm:mt-1 font-heading">0</p>
-        </div>
-        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        </div>
+      <div class="bg-white rounded-xl sm:rounded-2xl px-2.5 py-2 sm:p-4 border border-slate-200/90 shadow-xs text-center sm:text-left">
+        <p class="text-[11px] sm:text-sm font-medium text-slate-500 truncate">รอดำเนินการ</p>
+        <p id="view-stat-pending" class="text-lg sm:text-2xl lg:text-3xl font-bold text-amber-600 leading-tight mt-0.5 font-heading">0</p>
       </div>
-
-      <div class="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-slate-200/90 shadow-sm flex items-center justify-between">
-        <div>
-          <p class="text-xs sm:text-sm font-medium text-slate-500">เสร็จสิ้นแล้ว</p>
-          <p id="view-stat-completed" class="text-xl sm:text-3xl font-bold text-emerald-600 mt-0.5 sm:mt-1 font-heading">0</p>
-        </div>
-        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        </div>
+      <div class="bg-white rounded-xl sm:rounded-2xl px-2.5 py-2 sm:p-4 border border-slate-200/90 shadow-xs text-center sm:text-left">
+        <p class="text-[11px] sm:text-sm font-medium text-slate-500 truncate">เสร็จสิ้น</p>
+        <p id="view-stat-completed" class="text-lg sm:text-2xl lg:text-3xl font-bold text-emerald-600 leading-tight mt-0.5 font-heading">0</p>
       </div>
-
-      <div class="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-slate-200/90 shadow-sm flex items-center justify-between">
-        <div>
-          <p class="text-xs sm:text-sm font-medium text-slate-500">รายการทั้งหมด</p>
-          <p id="view-stat-total" class="text-xl sm:text-3xl font-bold text-slate-800 mt-0.5 sm:mt-1 font-heading">0</p>
-        </div>
-        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
-          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-          </svg>
-        </div>
+      <div class="bg-white rounded-xl sm:rounded-2xl px-2.5 py-2 sm:p-4 border border-slate-200/90 shadow-xs text-center sm:text-left">
+        <p class="text-[11px] sm:text-sm font-medium text-slate-500 truncate">ทั้งหมด</p>
+        <p id="view-stat-total" class="text-lg sm:text-2xl lg:text-3xl font-bold text-slate-800 leading-tight mt-0.5 font-heading">0</p>
       </div>
     </section>
 
-    <!-- แถบตัวกรองและสลับมุมมองตาราง -->
-    <section class="no-print bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 border border-slate-200 shadow-sm space-y-3 sm:space-y-4">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-3">
-        <!-- แท็บเลือกช่วงเวลา (จัดเต็มความกว้างแบบ 3 ช่องเท่ากันบนมือถือ) -->
-        <div class="grid grid-cols-3 md:inline-flex p-1 bg-slate-100 rounded-xl gap-1 w-full md:w-auto">
-          <button type="button" data-range="upcoming" class="range-tab px-2 sm:px-3.5 py-2 sm:py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-white text-indigo-600 shadow-sm transition-all cursor-pointer text-center truncate">
+    <!-- แถบตัวกรองและสลับมุมมองตาราง (จัดให้กระชับ ไม่กินพื้นที่หน้าจอ) -->
+    <section class="no-print bg-white rounded-xl sm:rounded-2xl p-2.5 sm:p-4 border border-slate-200 shadow-xs space-y-2 sm:space-y-3">
+      <!-- แถวที่ 1: ช่วงเวลา + สลับมุมมอง -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <!-- แท็บเลือกช่วงเวลา -->
+        <div class="grid grid-cols-3 sm:inline-flex p-0.5 sm:p-1 bg-slate-100 rounded-lg sm:rounded-xl gap-0.5 sm:gap-1 w-full sm:w-auto">
+          <button type="button" data-range="upcoming" class="range-tab px-2 sm:px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md sm:rounded-lg bg-white text-indigo-600 shadow-xs transition-all cursor-pointer text-center truncate">
             <span class="sm:hidden">กำลังจะมาถึง</span>
             <span class="hidden sm:inline">วันนี้และกำลังจะมาถึง</span>
           </button>
-          <button type="button" data-range="today" class="range-tab px-2 sm:px-3.5 py-2 sm:py-1.5 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all cursor-pointer text-center truncate">
+          <button type="button" data-range="today" class="range-tab px-2 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md sm:rounded-lg text-slate-600 hover:text-slate-900 transition-all cursor-pointer text-center truncate">
             เฉพาะวันนี้
           </button>
-          <button type="button" data-range="all" class="range-tab px-2 sm:px-3.5 py-2 sm:py-1.5 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all cursor-pointer text-center truncate">
+          <button type="button" data-range="all" class="range-tab px-2 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md sm:rounded-lg text-slate-600 hover:text-slate-900 transition-all cursor-pointer text-center truncate">
             ทั้งหมด
           </button>
         </div>
 
-        <!-- ปุ่มสลับมุมมอง (แยกตามรายวัน / ตาราง) -->
-        <div class="grid grid-cols-2 md:inline-flex p-1 bg-slate-100 rounded-xl gap-1 w-full md:w-auto">
-          <button type="button" data-view="timeline" class="view-tab inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <!-- ปุ่มสลับมุมมอง -->
+        <div class="grid grid-cols-2 sm:inline-flex p-0.5 sm:p-1 bg-slate-100 rounded-lg sm:rounded-xl gap-0.5 sm:gap-1 w-full sm:w-auto">
+          <button type="button" data-view="table" class="view-tab inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-md sm:rounded-lg bg-white text-slate-900 shadow-xs transition-all cursor-pointer">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span class="sm:hidden">รวมรายการ</span>
+            <span class="hidden sm:inline">มุมมองตาราง</span>
+          </button>
+          <button type="button" data-view="timeline" class="view-tab inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-medium rounded-md sm:rounded-lg text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
             <span>แยกตามรายวัน</span>
           </button>
-          <button type="button" data-view="table" class="view-tab inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition-all cursor-pointer">
-            <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-            </svg>
-            <span>มุมมองตาราง</span>
-          </button>
         </div>
       </div>
 
-      <!-- ช่องค้นหา + ตัวกรองหมวดหมู่ + สถานะ (ใช้ text-base บนมือถือเพื่อป้องกัน Safari ซูมหน้าจออัตโนมัติ) -->
-      <div class="grid grid-cols-2 sm:grid-cols-12 gap-2.5 sm:gap-3 pt-2.5 sm:pt-3 border-t border-slate-100">
+      <!-- แถวที่ 2: ช่องค้นหา + หมวดหมู่ + สถานะ แบบกระชับ -->
+      <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 pt-2 border-t border-slate-100">
         <div class="col-span-2 sm:col-span-6 relative">
-          <span class="absolute inset-y-0 left-3.5 flex items-center text-slate-400 pointer-events-none">
+          <span class="absolute inset-y-0 left-3 flex items-center text-slate-400 pointer-events-none">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -227,13 +191,13 @@
             type="text"
             id="viewer-search"
             placeholder="ค้นหาหัวข้อ, ผู้ติดต่อ, สถานที่..."
-            class="w-full pl-10 pr-9 py-2.5 sm:py-2 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+            class="w-full pl-9 pr-8 py-1.5 sm:py-2 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-lg sm:rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
           />
           <button
             type="button"
             id="btn-clear-search"
             aria-label="ล้างคำค้นหา"
-            class="hidden absolute inset-y-0 right-2.5 items-center justify-center px-1.5 text-slate-400 hover:text-slate-600 cursor-pointer"
+            class="hidden absolute inset-y-0 right-2 items-center justify-center px-1 text-slate-400 hover:text-slate-600 cursor-pointer"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -245,7 +209,7 @@
           <select
             id="viewer-category"
             aria-label="กรองตามหมวดหมู่"
-            class="w-full px-3 sm:px-3.5 py-2.5 sm:py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 cursor-pointer"
+            class="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg sm:rounded-xl font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 cursor-pointer"
           >
             <option value="all">ทุกหมวดหมู่</option>
             <option value="ประชุม">🔵 ประชุม</option>
@@ -261,7 +225,7 @@
           <select
             id="viewer-status"
             aria-label="กรองตามสถานะ"
-            class="w-full px-3 sm:px-3.5 py-2.5 sm:py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 cursor-pointer"
+            class="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg sm:rounded-xl font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 cursor-pointer"
           >
             <option value="all">ทุกสถานะ</option>
             <option value="pending">🟡 รอดำเนินการ</option>
@@ -273,25 +237,25 @@
     </section>
 
     <!-- สถานะกำลังโหลดข้อมูล -->
-    <div id="viewer-loading-state" class="hidden bg-white rounded-2xl border border-slate-200 p-10 sm:p-12 text-center shadow-sm">
-      <div class="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-3"></div>
-      <p class="text-base font-semibold text-slate-700 font-heading">กำลังโหลดข้อมูลตารางนัดหมาย...</p>
+    <div id="viewer-loading-state" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center shadow-xs">
+      <div class="w-9 h-9 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-3"></div>
+      <p class="text-sm sm:text-base font-semibold text-slate-700 font-heading">กำลังโหลดข้อมูลตารางนัดหมาย...</p>
       <p class="text-xs text-slate-500 mt-1">กรุณารอสักครู่ ระบบกำลังซิงค์ข้อมูลล่าสุด</p>
     </div>
 
-    <!-- 1. มุมมองตารางกำหนดการ (RESPONSIVE TABLE VIEW: การ์ดบนมือถือ / ตารางบนจอใหญ่) -->
-    <section id="table-view-container" class="bg-white rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="overflow-x-auto">
+    <!-- 1. มุมมองรวมรายการ / ตารางกำหนดการ (ไม่ต้องเลื่อนด้านข้างบนมือถือ) -->
+    <section id="table-view-container" class="bg-white rounded-xl sm:rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div class="md:overflow-x-auto">
         <table class="w-full text-left border-collapse block md:table">
           <thead class="hidden md:table-header-group">
             <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider font-heading">
-              <th class="py-4 px-5 whitespace-nowrap">วันที่</th>
-              <th class="py-4 px-4 whitespace-nowrap">เวลา</th>
-              <th class="py-4 px-4">หัวข้อนัดหมาย / รายละเอียด</th>
-              <th class="py-4 px-4 whitespace-nowrap">หมวดหมู่</th>
-              <th class="py-4 px-4 whitespace-nowrap">สถานที่ / ช่องทาง</th>
-              <th class="py-4 px-4 whitespace-nowrap">สถานะ</th>
-              <th class="no-print py-4 px-5 text-right whitespace-nowrap">ปฏิทิน</th>
+              <th class="py-3.5 px-5 whitespace-nowrap">วันที่</th>
+              <th class="py-3.5 px-4 whitespace-nowrap">เวลา</th>
+              <th class="py-3.5 px-4">หัวข้อนัดหมาย / รายละเอียด</th>
+              <th class="py-3.5 px-4 whitespace-nowrap">หมวดหมู่</th>
+              <th class="py-3.5 px-4 whitespace-nowrap">สถานที่ / ช่องทาง</th>
+              <th class="py-3.5 px-4 whitespace-nowrap">สถานะ</th>
+              <th class="no-print py-3.5 px-5 text-right whitespace-nowrap">ปฏิทิน</th>
             </tr>
           </thead>
           <tbody id="schedule-table-body" class="block md:table-row-group divide-y divide-slate-200 md:divide-slate-100 text-sm">
@@ -302,14 +266,14 @@
     </section>
 
     <!-- 2. มุมมองจัดกลุ่มแยกตามรายวัน (DAILY TIMELINE VIEW) -->
-    <section id="timeline-view-container" class="hidden space-y-4 sm:space-y-6">
+    <section id="timeline-view-container" class="hidden space-y-3.5 sm:space-y-5">
       <!-- การ์ดแยกตามวันสร้างผ่าน JavaScript -->
     </section>
 
     <!-- กรณีไม่มีรายการนัดหมาย -->
     <div id="viewer-empty-state" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-8 sm:p-12 text-center">
-      <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-indigo-50 text-indigo-500 flex items-center justify-center mx-auto mb-3">
-        <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+      <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-500 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
           <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
           <line x1="16" y1="2" x2="16" y2="6"></line>
           <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -322,12 +286,12 @@
 
   </main>
 
-  <!-- ปุ่มลอยเลื่อนกลับขึ้นด้านบนสำหรับมือถือ -->
+  <!-- ปุ่มลอยเลื่อนกลับขึ้นด้านบน -->
   <button
     type="button"
     id="btn-scroll-top"
     aria-label="เลื่อนขึ้นด้านบน"
-    class="no-print hidden fixed bottom-5 right-4 z-40 w-11 h-11 rounded-full bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white shadow-lg shadow-indigo-300/60 items-center justify-center transition-all cursor-pointer"
+    class="no-print hidden fixed bottom-4 right-4 z-40 w-10 h-10 rounded-full bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white shadow-lg shadow-indigo-300/60 items-center justify-center transition-all cursor-pointer"
   >
     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
@@ -385,14 +349,11 @@
         cancelled: 'bg-rose-50 text-rose-700 border-rose-200'
       };
 
-      // บนมือถือให้เริ่มต้นที่มุมมอง "แยกตามรายวัน" เพื่อให้อ่านง่าย ไม่ต้องเลื่อนซ้ายขวา
-      const isMobileDefault = window.innerWidth < 768;
-
       let appointments = [];
       let isLoading = false;
       let state = {
         range: 'upcoming', // 'upcoming' | 'today' | 'all'
-        view: isMobileDefault ? 'timeline' : 'table', // 'table' | 'timeline'
+        view: 'table',     // 'table' (รวมรายการ/ตาราง) | 'timeline' (แยกตามรายวัน)
         search: '',
         category: 'all',
         status: 'all'
@@ -416,10 +377,10 @@
 
         if (mode === 'loading') {
           badge.className = 'no-print inline-flex items-center gap-1 px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-full shrink-0';
-          badge.innerHTML = `<span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-indigo-600 animate-ping"></span><span>${escapeHtml(text || 'กำลังโหลด...')}</span>`;
+          badge.innerHTML = `<span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-indigo-600 animate-ping"></span><span>${escapeHtml(text || 'โหลด...')}</span>`;
         } else if (mode === 'error') {
           badge.className = 'no-print inline-flex items-center gap-1 px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold bg-rose-100 text-rose-800 border border-rose-200 rounded-full shrink-0';
-          badge.innerHTML = `<span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-rose-600"></span><span>${escapeHtml(text || 'ออฟไลน์สำรอง')}</span>`;
+          badge.innerHTML = `<span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-rose-600"></span><span>${escapeHtml(text || 'ข้อมูลสำรอง')}</span>`;
         } else {
           badge.className = 'no-print inline-flex items-center gap-1 px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full shrink-0';
           badge.innerHTML = `<span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500"></span><span class="sm:hidden">ออนไลน์</span><span class="hidden sm:inline">${escapeHtml(text || 'เชื่อมต่อ Google Sheets แล้ว')}</span>`;
@@ -573,7 +534,7 @@
 
         if (isOnlineMode()) {
           isLoading = true;
-          updateSyncBadge('กำลังโหลด...', 'loading');
+          updateSyncBadge('โหลด...', 'loading');
           if (refreshIcon) refreshIcon.classList.add('animate-spin');
           renderSchedule();
 
@@ -615,23 +576,6 @@
       }
 
       // ==================== การแสดงผลตารางและไทม์ไลน์ ====================
-
-      function syncViewTabsUI() {
-        document.querySelectorAll('.view-tab').forEach((t) => {
-          const active = t.dataset.view === state.view;
-          t.classList.toggle('bg-white', active);
-          t.classList.toggle('text-slate-900', active);
-          t.classList.toggle('font-semibold', active);
-          t.classList.toggle('shadow-sm', active);
-          t.classList.toggle('text-slate-600', !active);
-          t.classList.toggle('font-medium', !active);
-          const svg = t.querySelector('svg');
-          if (svg) {
-            svg.classList.toggle('text-indigo-600', active);
-            svg.classList.toggle('text-slate-500', !active);
-          }
-        });
-      }
 
       function updateViewerStats() {
         const today = getLocalDateISO(0);
@@ -692,8 +636,7 @@
           item.note ? `หมายเหตุ: ${item.note}` : ''
         ]
           .filter(Boolean)
-          .join('
-');
+          .join('\n');
 
         const params = new URLSearchParams({
           action: 'TEMPLATE',
@@ -749,89 +692,91 @@
               const isCanceled = item.status === 'cancelled';
 
               return `
-                <tr class="block md:table-row p-4 md:p-0 hover:bg-slate-50/90 transition-colors ${isToday ? 'bg-indigo-50/30 md:bg-indigo-50/25' : ''} ${isCanceled ? 'opacity-60' : ''}">
-                  <!-- วันที่ (บนมือถือแสดงคู่กับสถานะด้านบนการ์ด) -->
-                  <td class="block md:table-cell md:py-4 md:px-5 align-top whitespace-nowrap mb-2 md:mb-0">
-                    <div class="flex items-center justify-between md:block">
-                      <div class="flex items-center gap-2 md:block">
-                        <span class="font-bold md:font-semibold text-slate-900 text-sm">${formatThaiDate(item.date)}</span>
+                <tr class="block md:table-row p-3.5 md:p-0 hover:bg-slate-50/90 transition-colors ${isToday ? 'bg-indigo-50/30 md:bg-indigo-50/25' : ''} ${isCanceled ? 'opacity-60' : ''}">
+                  <!-- 1. วันที่ (บนมือถือรวม วันที่ + เวลา + สถานะ ไว้ในบรรทัดเดียว ไม่ต้องเลื่อนข้าง) -->
+                  <td class="block md:table-cell md:py-4 md:px-5 align-top md:whitespace-nowrap mb-2 md:mb-0">
+                    <div class="flex items-center justify-between gap-2 flex-wrap md:block">
+                      <div class="flex items-center gap-1.5 flex-wrap md:block">
+                        <span class="font-bold md:font-semibold text-slate-900 text-xs sm:text-sm">${formatThaiDate(item.date)}</span>
                         ${
                           isToday
-                            ? '<span class="inline-block md:mt-1 px-2 py-0.5 text-[10px] font-bold bg-indigo-600 text-white rounded-md">วันนี้</span>'
+                            ? '<span class="inline-block md:mt-1 px-1.5 py-0.5 text-[10px] font-bold bg-indigo-600 text-white rounded-md">วันนี้</span>'
                             : isTomorrow
-                            ? '<span class="inline-block md:mt-1 px-2 py-0.5 text-[10px] font-bold bg-sky-100 text-sky-700 rounded-md">พรุ่งนี้</span>'
+                            ? '<span class="inline-block md:mt-1 px-1.5 py-0.5 text-[10px] font-bold bg-sky-100 text-sky-700 rounded-md">พรุ่งนี้</span>'
                             : ''
                         }
+                        <span class="md:hidden inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 text-xs font-semibold">
+                          ${escapeHtml(item.startTime)} - ${escapeHtml(item.endTime)} น.
+                        </span>
                       </div>
-                      <span class="md:hidden inline-flex items-center px-2.5 py-0.5 text-[11px] font-semibold rounded-full border ${statusClass}">
+                      <span class="md:hidden inline-flex items-center px-2 py-0.5 text-[11px] font-semibold rounded-full border shrink-0 ${statusClass}">
                         ${escapeHtml(statusText)}
                       </span>
                     </div>
                   </td>
 
-                  <!-- เวลา -->
-                  <td class="block md:table-cell md:py-4 md:px-4 align-top whitespace-nowrap mb-2 md:mb-0">
-                    <div class="flex items-center gap-2 flex-wrap">
-                      <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs sm:text-sm font-semibold">
-                        🕒 ${escapeHtml(item.startTime)} - ${escapeHtml(item.endTime)} น.
-                      </span>
-                      <span class="md:hidden inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-lg border ${catClass}">
-                        ${escapeHtml(item.category)}
-                      </span>
-                    </div>
+                  <!-- 2. เวลา (แสดงบนจอคอมพิวเตอร์) -->
+                  <td class="hidden md:table-cell py-4 px-4 align-top whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs sm:text-sm font-semibold">
+                      ${escapeHtml(item.startTime)} - ${escapeHtml(item.endTime)} น.
+                    </span>
                   </td>
 
-                  <!-- หัวข้อนัดหมาย / รายละเอียด -->
-                  <td class="block md:table-cell md:py-4 md:px-4 align-top md:min-w-[230px] mb-2 md:mb-0">
-                    <div class="font-bold text-base md:text-sm text-slate-900 ${isCanceled ? 'line-through' : ''}">
+                  <!-- 3. หัวข้อนัดหมาย + ผู้ติดต่อ + สถานที่(มือถือ) + หมายเหตุ -->
+                  <td class="block md:table-cell md:py-4 md:px-4 align-top md:min-w-[230px]">
+                    <div class="font-bold text-sm sm:text-base md:text-sm text-slate-900 leading-snug break-words ${isCanceled ? 'line-through' : ''}">
                       ${escapeHtml(item.title)}
                     </div>
                     ${
-                      item.contact
-                        ? `<div class="text-xs text-slate-600 mt-1">ผู้ติดต่อ/หน่วยงาน: <span class="font-medium">${escapeHtml(item.contact)}</span></div>`
+                      (item.contact || item.location)
+                        ? `<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 mt-1">
+                            ${item.contact ? `<span class="break-words">👤 ${escapeHtml(item.contact)}</span>` : ''}
+                            ${item.location ? `<span class="md:hidden inline-flex items-center gap-1 break-words">📍 ${renderLocationCell(item.location)}</span>` : ''}
+                          </div>`
                         : ''
                     }
                     ${
                       item.note
-                        ? `<div class="text-xs text-slate-500 mt-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">${escapeHtml(item.note)}</div>`
+                        ? `<div class="text-xs text-slate-600 mt-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100 leading-relaxed break-words">${escapeHtml(item.note)}</div>`
                         : ''
                     }
                   </td>
 
-                  <!-- หมวดหมู่ (แสดงเฉพาะเดสก์ท็อป เพราะมือถือรวมไว้กับเวลาแล้ว) -->
+                  <!-- 4. หมวดหมู่ (แสดงบนจอคอมพิวเตอร์) -->
                   <td class="hidden md:table-cell py-4 px-4 align-top whitespace-nowrap">
                     <span class="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-lg border ${catClass}">
                       ${escapeHtml(item.category)}
                     </span>
                   </td>
 
-                  <!-- สถานที่ / ช่องทาง -->
-                  <td class="block md:table-cell md:py-4 md:px-4 align-top mb-3 md:mb-0">
-                    <div class="flex items-start gap-1.5 text-xs sm:text-sm text-slate-600">
-                      <span class="md:hidden shrink-0">📍</span>
-                      <div>${renderLocationCell(item.location)}</div>
-                    </div>
+                  <!-- 5. สถานที่ / ช่องทาง (แสดงบนจอคอมพิวเตอร์) -->
+                  <td class="hidden md:table-cell py-4 px-4 align-top">
+                    ${renderLocationCell(item.location)}
                   </td>
 
-                  <!-- สถานะ (แสดงเฉพาะเดสก์ท็อป) -->
+                  <!-- 6. สถานะ (แสดงบนจอคอมพิวเตอร์) -->
                   <td class="hidden md:table-cell py-4 px-4 align-top whitespace-nowrap">
                     <span class="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-full border ${statusClass}">
                       ${escapeHtml(statusText)}
                     </span>
                   </td>
 
-                  <!-- ปุ่มเพิ่มปฏิทิน -->
-                  <td class="no-print block md:table-cell md:py-4 md:px-5 align-top md:text-right whitespace-nowrap">
-                    <a
-                      href="${buildGoogleCalendarUrl(item)}"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title="เพิ่มลง Google Calendar"
-                      class="w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 md:px-2.5 md:py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 active:bg-indigo-200 rounded-xl transition-colors"
-                    >
-                      <span class="md:hidden">+ เพิ่มลง Google Calendar</span>
-                      <span class="hidden md:inline">+ ปฏิทิน</span>
-                    </a>
+                  <!-- 7. แถบล่างบนมือถือ (หมวดหมู่ + ปุ่มเพิ่มปฏิทิน) / ปุ่มปฏิทินบนจอคอมพิวเตอร์ -->
+                  <td class="block md:table-cell md:py-4 md:px-5 align-top md:text-right whitespace-nowrap mt-2.5 pt-2 border-t border-slate-100 md:mt-0 md:pt-4 md:border-t-0">
+                    <div class="flex items-center justify-between md:justify-end gap-2">
+                      <span class="md:hidden inline-flex items-center px-2 py-0.5 text-[11px] font-semibold rounded-md border ${catClass}">
+                        ${escapeHtml(item.category)}
+                      </span>
+                      <a
+                        href="${buildGoogleCalendarUrl(item)}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="เพิ่มลง Google Calendar"
+                        class="no-print inline-flex items-center gap-1 px-2.5 py-1 md:py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 active:bg-indigo-200 rounded-lg md:rounded-xl transition-colors"
+                      >
+                        <span>+ ปฏิทิน</span>
+                      </a>
+                    </div>
                   </td>
                 </tr>
               `;
@@ -856,12 +801,12 @@
               const isTomorrow = dateKey === tomorrow;
 
               return `
-                <div class="bg-white rounded-xl sm:rounded-2xl border ${isToday ? 'border-indigo-300 ring-2 ring-indigo-500/10' : 'border-slate-200'} shadow-sm overflow-hidden">
-                  <div class="px-4 sm:px-5 py-3 sm:py-3.5 ${isToday ? 'bg-indigo-600 text-white' : 'bg-slate-50 text-slate-800 border-b border-slate-200'} flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 flex-wrap">
-                      <h2 class="text-sm sm:text-base font-bold font-heading">${formatThaiDate(dateKey, true)}</h2>
-                      ${isToday ? '<span class="px-2 py-0.5 text-[11px] font-bold bg-white text-indigo-700 rounded-full">วันนี้</span>' : ''}
-                      ${isTomorrow ? '<span class="px-2 py-0.5 text-[11px] font-bold bg-sky-100 text-sky-800 rounded-full">พรุ่งนี้</span>' : ''}
+                <div class="bg-white rounded-xl sm:rounded-2xl border ${isToday ? 'border-indigo-300 ring-2 ring-indigo-500/10' : 'border-slate-200'} shadow-xs overflow-hidden">
+                  <div class="px-3.5 sm:px-5 py-2.5 sm:py-3.5 ${isToday ? 'bg-indigo-600 text-white' : 'bg-slate-50 text-slate-800 border-b border-slate-200'} flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 flex-wrap min-w-0">
+                      <h2 class="text-sm sm:text-base font-bold font-heading truncate">${formatThaiDate(dateKey, true)}</h2>
+                      ${isToday ? '<span class="px-2 py-0.5 text-[10px] sm:text-xs font-bold bg-white text-indigo-700 rounded-full shrink-0">วันนี้</span>' : ''}
+                      ${isTomorrow ? '<span class="px-2 py-0.5 text-[10px] sm:text-xs font-bold bg-sky-100 text-sky-800 rounded-full shrink-0">พรุ่งนี้</span>' : ''}
                     </div>
                     <span class="text-xs font-semibold ${isToday ? 'text-indigo-100' : 'text-slate-500'} shrink-0">${dayItems.length} รายการ</span>
                   </div>
@@ -876,50 +821,53 @@
                         const isCanceled = item.status === 'cancelled';
 
                         return `
-                          <div class="relative p-4 pl-5 sm:p-5 sm:pl-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4 hover:bg-slate-50/70 transition-colors ${isCanceled ? 'opacity-65' : ''}">
+                          <div class="relative p-3.5 pl-4.5 sm:p-5 sm:pl-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 hover:bg-slate-50/70 transition-colors ${isCanceled ? 'opacity-65' : ''}">
                             <div class="absolute inset-y-0 left-0 w-1.5 ${barColor}"></div>
 
-                            <div class="space-y-2 flex-1 min-w-0">
-                              <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                                <span class="text-xs sm:text-sm font-bold text-indigo-700 bg-indigo-50/80 px-2 py-0.5 rounded-md font-heading">
-                                  ${escapeHtml(item.startTime)} - ${escapeHtml(item.endTime)} น.
-                                </span>
-                                <span class="px-2 py-0.5 text-[11px] sm:text-xs font-semibold rounded-lg border ${catClass}">
-                                  ${escapeHtml(item.category)}
-                                </span>
+                            <div class="space-y-1.5 flex-1 min-w-0">
+                              <div class="flex items-center justify-between sm:justify-start gap-2 flex-wrap">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                  <span class="text-xs sm:text-sm font-bold text-indigo-700 bg-indigo-50/80 px-2 py-0.5 rounded-md font-heading">
+                                    ${escapeHtml(item.startTime)} - ${escapeHtml(item.endTime)} น.
+                                  </span>
+                                  <span class="px-2 py-0.5 text-[11px] sm:text-xs font-semibold rounded-md border ${catClass}">
+                                    ${escapeHtml(item.category)}
+                                  </span>
+                                </div>
                                 <span class="px-2 py-0.5 text-[11px] sm:text-xs font-semibold rounded-full border ${statusClass}">
                                   ${escapeHtml(statusText)}
                                 </span>
                               </div>
 
-                              <h3 class="text-base font-bold text-slate-900 leading-snug ${isCanceled ? 'line-through' : ''}">
+                              <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug break-words ${isCanceled ? 'line-through' : ''}">
                                 ${escapeHtml(item.title)}
                               </h3>
 
                               ${
                                 (item.contact || item.location)
-                                  ? `<div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-y-1.5 gap-x-4 text-xs sm:text-sm text-slate-600">
-                                      ${item.contact ? `<div class="flex items-start gap-1.5"><span class="shrink-0">👤</span><span class="break-words">${escapeHtml(item.contact)}</span></div>` : ''}
-                                      ${item.location ? `<div class="flex items-start gap-1.5"><span class="shrink-0">📍</span><div>${renderLocationCell(item.location)}</div></div>` : ''}
+                                  ? `<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-600">
+                                      ${item.contact ? `<span class="break-words">👤 ${escapeHtml(item.contact)}</span>` : ''}
+                                      ${item.location ? `<span class="inline-flex items-center gap-1 break-words">📍 ${renderLocationCell(item.location)}</span>` : ''}
                                     </div>`
                                   : ''
                               }
 
                               ${
                                 item.note
-                                  ? `<p class="text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100 leading-relaxed">${escapeHtml(item.note)}</p>`
+                                  ? `<p class="text-xs text-slate-600 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100 leading-relaxed break-words">${escapeHtml(item.note)}</p>`
                                   : ''
                               }
                             </div>
 
-                            <div class="no-print shrink-0 pt-1 sm:pt-0">
+                            <div class="no-print shrink-0 flex justify-end">
                               <a
                                 href="${buildGoogleCalendarUrl(item)}"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 active:bg-indigo-200 rounded-xl transition-colors"
+                                class="inline-flex items-center gap-1 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 active:bg-indigo-200 rounded-lg sm:rounded-xl transition-colors"
                               >
-                                <span>+ เพิ่มลง Google Calendar</span>
+                                <span class="sm:hidden">+ ปฏิทิน</span>
+                                <span class="hidden sm:inline">+ เพิ่มลง Google Calendar</span>
                               </a>
                             </div>
                           </div>
@@ -952,7 +900,7 @@
               t.classList.toggle('bg-white', active);
               t.classList.toggle('text-indigo-600', active);
               t.classList.toggle('font-semibold', active);
-              t.classList.toggle('shadow-sm', active);
+              t.classList.toggle('shadow-xs', active);
               t.classList.toggle('text-slate-600', !active);
               t.classList.toggle('font-medium', !active);
             });
@@ -963,7 +911,20 @@
         document.querySelectorAll('.view-tab').forEach((btn) => {
           btn.addEventListener('click', () => {
             state.view = btn.dataset.view;
-            syncViewTabsUI();
+            document.querySelectorAll('.view-tab').forEach((t) => {
+              const active = t === btn;
+              t.classList.toggle('bg-white', active);
+              t.classList.toggle('text-slate-900', active);
+              t.classList.toggle('font-semibold', active);
+              t.classList.toggle('shadow-xs', active);
+              t.classList.toggle('text-slate-600', !active);
+              t.classList.toggle('font-medium', !active);
+              const svg = t.querySelector('svg');
+              if (svg) {
+                svg.classList.toggle('text-indigo-600', active);
+                svg.classList.toggle('text-slate-500', !active);
+              }
+            });
             renderSchedule();
           });
         });
@@ -1004,7 +965,7 @@
         // ปุ่มลอยเลื่อนกลับขึ้นด้านบน
         const scrollTopBtn = document.getElementById('btn-scroll-top');
         window.addEventListener('scroll', () => {
-          if (window.scrollY > 320) {
+          if (window.scrollY > 300) {
             scrollTopBtn.classList.remove('hidden');
             scrollTopBtn.classList.add('flex');
           } else {
@@ -1026,7 +987,6 @@
       }
 
       document.addEventListener('DOMContentLoaded', () => {
-        syncViewTabsUI();
         startLiveClock();
         bindEvents();
         loadAppointments();
