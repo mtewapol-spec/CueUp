@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ตารางนัดหมายและกำหนดการ | Appointment Schedule</title>
+
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Sarabun"', 'sans-serif'],
+            heading: ['"Prompt"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background-color: #ffffff; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ==================== ส่วนหัวตารางนัดหมาย (HEADER) ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white flex items-center justify-center shadow-md shadow-indigo-200 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-2xl font-bold text-slate-900 font-heading leading-tight">ตารางนัดหมายและกำหนดการ</h1>
+            <span id="viewer-sync-badge" class="no-print inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-700 rounded-full">
+              <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+              <span>กำลังเชื่อมต่อ...</span>
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-500 mt-0.5">
+            <span id="live-thai-date">กำลังโหลดวันที่...</span>
+            <span>•</span>
+            <span id="live-clock" class="font-semibold text-indigo-600 font-heading">--:--:-- น.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ปุ่มเครื่องมือด้านขวา -->
+      <div class="no-print flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          id="btn-viewer-refresh"
+          title="ดึงข้อมูลล่าสุดจากฐานข้อมูล"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors cursor-pointer"
+        >
+          <svg id="viewer-refresh-icon" class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span class="hidden sm:inline">รีเฟรชข้อมูล</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="window.print()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span class="hidden sm:inline">พิมพ์ตาราง</span>
+        </button>
+
+        <a
+          href="admin_portal_1.2.html"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-slate-800 hover:bg-slate-900 rounded-xl shadow-xs transition-colors"
+        >
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>สำหรับแอดมิน</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== เนื้อหาตารางนัดหมาย (MAIN CONTENT) ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- การ์ดสรุปภาพรวมกำหนดการ -->
+    <section aria-label="สรุปภาพรวมกำหนดการ" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs">
+        <p class="text-xs sm:text-sm font-medium text-slate-500">นัดหมายวันนี้</p>
+        <p id="view-stat-today" class="text-2xl sm:text-3xl font-bold text-indigo-600 mt-1 font-heading">0</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs">
+        <p class="text-xs sm:text-sm font-medium text-slate-500">รอดำเนินการ</p>
+        <p id="view-stat-pending" class="text-2xl sm:text-3xl font-bold text-amber-600 mt-1 font-heading">0</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs">
+        <p class="text-xs sm:text-sm font-medium text-slate-500">เสร็จสิ้นแล้ว</p>
+        <p id="view-stat-completed" class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1 font-heading">0</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs">
+        <p class="text-xs sm:text-sm font-medium text-slate-500">รายการทั้งหมด</p>
+        <p id="view-stat-total" class="text-2xl sm:text-3xl font-bold text-slate-800 mt-1 font-heading">0</p>
+      </div>
+    </section>
+
+    <!-- แถบตัวกรองและสลับมุมมองตาราง -->
+    <section class="no-print bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- แท็บเลือกช่วงเวลา -->
+        <div class="inline-flex p-1 bg-slate-100 rounded-xl gap-1 self-start">
+          <button type="button" data-range="upcoming" class="range-tab px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-white text-indigo-600 shadow-xs transition-all cursor-pointer">
+            วันนี้และกำลังจะมาถึง
+          </button>
+          <button type="button" data-range="today" class="range-tab px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+            เฉพาะวันนี้
+          </button>
+          <button type="button" data-range="all" class="range-tab px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+            ทั้งหมด
+          </button>
+        </div>
+
+        <!-- ปุ่มสลับมุมมอง (ตาราง / ไทม์ไลน์รายวัน) -->
+        <div class="inline-flex p-1 bg-slate-100 rounded-xl gap-1 self-start">
+          <button type="button" data-view="table" class="view-tab inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-xs transition-all cursor-pointer">
+            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>มุมมองตาราง</span>
+          </button>
+          <button type="button" data-view="timeline" class="view-tab inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <span>แยกตามรายวัน</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ช่องค้นหา + ตัวกรองหมวดหมู่ + สถานะ -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-2 border-t border-slate-100">
+        <div class="sm:col-span-6 relative">
+          <span class="absolute inset-y-0 left-3.5 flex items-center text-slate-400 pointer-events-none">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input
+            type="text"
+            id="viewer-search"
+            placeholder="ค้นหาหัวข้อนัดหมาย, ผู้ติดต่อ, สถานที่, หมายเหตุ..."
+            class="w-full pl-10 pr-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+          />
+        </div>
+
+        <div class="sm:col-span-3">
+          <select
+            id="viewer-category"
+            aria-label="กรองตามหมวดหมู่"
+            class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 cursor-pointer"
+          >
+            <option value="all">ทุกหมวดหมู่</option>
+            <option value="ประชุม">🔵 ประชุม</option>
+            <option value="วันสำคัญ">🔴 วันสำคัญ</option>
+            <option value="ติดต่อบุคคลภายนอก">🟢 ติดต่อบุคคลภายนอก</option>
+            <option value="กาแฟสัญจร">🟠 กาแฟสัญจร</option>
+            <option value="อบรม-สัมมนา">🟣 อบรม-สัมมนา</option>
+            <option value="นัดหมายอื่นๆ">⚪ นัดหมายอื่นๆ</option>
+          </select>
+        </div>
+
+        <div class="sm:col-span-3">
+          <select
+            id="viewer-status"
+            aria-label="กรองตามสถานะ"
+            class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 cursor-pointer"
+          >
+            <option value="all">ทุกสถานะ</option>
+            <option value="pending">🟡 รอดำเนินการ</option>
+            <option value="completed">🟢 เสร็จสิ้น</option>
+            <option value="cancelled">🔴 ยกเลิก</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- สถานะกำลังโหลดข้อมูล -->
+    <div id="viewer-loading-state" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-xs">
+      <div class="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-3"></div>
+      <p class="text-base font-semibold text-slate-700 font-heading">กำลังโหลดข้อมูลตารางนัดหมาย...</p>
+      <p class="text-xs text-slate-500 mt-1">กรุณารอสักครู่ ระบบกำลังซิงค์ข้อมูลล่าสุด</p>
+    </div>
+
+    <!-- 1. มุมมองตารางกำหนดการ (TABLE VIEW) -->
+    <section id="table-view-container" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider font-heading">
+              <th class="py-4 px-5 whitespace-nowrap">วันที่</th>
+              <th class="py-4 px-4 whitespace-nowrap">เวลา</th>
+              <th class="py-4 px-4">หัวข้อนัดหมาย / รายละเอียด</th>
+              <th class="py-4 px-4 whitespace-nowrap">หมวดหมู่</th>
+              <th class="py-4 px-4 whitespace-nowrap">สถานที่ / ช่องทาง</th>
+              <th class="py-4 px-4 whitespace-nowrap">สถานะ</th>
+              <th class="no-print py-4 px-5 text-right whitespace-nowrap">ปฏิทิน</th>
+            </tr>
+          </thead>
+          <tbody id="schedule-table-body" class="divide-y divide-slate-100 text-sm">
+            <!-- แถวตารางนัดหมายสร้างผ่าน JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. มุมมองจัดกลุ่มแยกตามรายวัน (DAILY TIMELINE VIEW) -->
+    <section id="timeline-view-container" class="hidden space-y-6">
+      <!-- การ์ดแยกตามวันสร้างผ่าน JavaScript -->
+    </section>
+
+    <!-- กรณีไม่มีรายการนัดหมาย -->
+    <div id="viewer-empty-state" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
+      <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-500 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-slate-800 font-heading">ไม่มีรายการนัดหมายในช่วงเวลานี้</h3>
+      <p class="text-sm text-slate-500 mt-1">ลองเปลี่ยนตัวกรองช่วงเวลาเป็น "ทั้งหมด" หรือกดปุ่มรีเฟรชข้อมูลด้านบน</p>
+    </div>
+
+  </main>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // ตั้งค่าการเชื่อมต่อ GOOGLE SHEETS (ลิงก์เดียวกับหน้า admin_portal_1.2.html)
+    // =========================================================================
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxtQjcukM2mFK3X9J07lOJSlDPH17P2JP4DRcwc5fLsACW0p_A-s531uXmTpRb8jd4d/exec";
+
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'thai_appointments_v2';
+
+      const VALID_CATEGORIES = [
+        'ประชุม',
+        'วันสำคัญ',
+        'ติดต่อบุคคลภายนอก',
+        'กาแฟสัญจร',
+        'อบรม-สัมมนา',
+        'นัดหมายอื่นๆ'
+      ];
+
+      const CATEGORY_BADGES = {
+        'ประชุม': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        'วันสำคัญ': 'bg-rose-50 text-rose-700 border-rose-200',
+        'ติดต่อบุคคลภายนอก': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'กาแฟสัญจร': 'bg-amber-50 text-amber-700 border-amber-200',
+        'อบรม-สัมมนา': 'bg-purple-50 text-purple-700 border-purple-200',
+        'นัดหมายอื่นๆ': 'bg-slate-100 text-slate-700 border-slate-300'
+      };
+
+      const CATEGORY_BARS = {
+        'ประชุม': 'bg-indigo-500',
+        'วันสำคัญ': 'bg-rose-500',
+        'ติดต่อบุคคลภายนอก': 'bg-emerald-500',
+        'กาแฟสัญจร': 'bg-amber-500',
+        'อบรม-สัมมนา': 'bg-purple-500',
+        'นัดหมายอื่นๆ': 'bg-slate-500'
+      };
+
+      const STATUS_LABELS = {
+        pending: 'รอดำเนินการ',
+        completed: 'เสร็จสิ้น',
+        cancelled: 'ยกเลิก'
+      };
+
+      const STATUS_BADGES = {
+        pending: 'bg-amber-50 text-amber-800 border-amber-200',
+        completed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        cancelled: 'bg-rose-50 text-rose-700 border-rose-200'
+      };
+
+      let appointments = [];
+      let isLoading = false;
+      let state = {
+        range: 'upcoming', // 'upcoming' | 'today' | 'all'
+        view: 'table',     // 'table' | 'timeline'
+        search: '',
+        category: 'all',
+        status: 'all'
+      };
+
+      // ==================== ตรวจสอบโหมดการเชื่อมต่อ ====================
+
+      function isOnlineMode() {
+        return typeof WEB_APP_URL === 'string' && WEB_APP_URL.trim().startsWith('https://');
+      }
+
+      function updateSyncBadge(text, mode = 'idle') {
+        const badge = document.getElementById('viewer-sync-badge');
+        if (!badge) return;
+
+        if (!isOnlineMode()) {
+          badge.className = 'no-print inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-300 rounded-full';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>โหมดออฟไลน์</span>';
+          return;
+        }
+
+        if (mode === 'loading') {
+          badge.className = 'no-print inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-semibold bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-full';
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-600 animate-ping"></span><span>${escapeHtml(text || 'กำลังโหลดข้อมูล...')}</span>`;
+        } else if (mode === 'error') {
+          badge.className = 'no-print inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-semibold bg-rose-100 text-rose-800 border border-rose-200 rounded-full';
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-600"></span><span>${escapeHtml(text || 'เชื่อมต่อไม่สำเร็จ')}</span>`;
+        } else {
+          badge.className = 'no-print inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full';
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>${escapeHtml(text || 'เชื่อมต่อ Google Sheets แล้ว')}</span>`;
+        }
+      }
+
+      // ==================== ฟังก์ชันแปลงวันที่ เวลา และข้อมูล ====================
+
+      function getLocalDateISO(offsetDays = 0) {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function normalizeDateStr(val) {
+        if (!val) return getLocalDateISO(0);
+        const str = String(val).trim();
+
+        if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+          return str;
+        }
+
+        if (str.includes('T')) {
+          const parsed = new Date(str);
+          if (!isNaN(parsed.getTime())) {
+            const yyyy = parsed.getFullYear();
+            const mm = String(parsed.getMonth() + 1).padStart(2, '0');
+            const dd = String(parsed.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+          }
+        }
+
+        return str.slice(0, 10);
+      }
+
+      function normalizeTimeStr(val) {
+        if (!val) return '09:00';
+        const str = String(val).trim();
+
+        if (str.includes('T')) {
+          const parsed = new Date(str);
+          if (!isNaN(parsed.getTime())) {
+            const hh = String(parsed.getHours()).padStart(2, '0');
+            const min = String(parsed.getMinutes()).padStart(2, '0');
+            return `${hh}:${min}`;
+          }
+        }
+
+        const match = str.match(/(\d{1,2}):(\d{2})/);
+        if (match) {
+          return `${match[1].padStart(2, '0')}:${match[2]}`;
+        }
+        return str;
+      }
+
+      function normalizeCategory(val) {
+        const str = val ? String(val).trim() : '';
+        if (!str) return 'ประชุม';
+        if (VALID_CATEGORIES.includes(str)) return str;
+        if (str === 'ประชุมงาน') return 'ประชุม';
+        if (str === 'นัดลูกค้า') return 'ติดต่อบุคคลภายนอก';
+        return 'นัดหมายอื่นๆ';
+      }
+
+      function normalizeStatus(val) {
+        if (val === 'completed' || val === 'เสร็จสิ้น') return 'completed';
+        if (val === 'cancelled' || val === 'ยกเลิก') return 'cancelled';
+        return 'pending';
+      }
+
+      function normalizeAppointmentRecord(raw, idx = 0) {
+        return {
+          id: raw.id ? String(raw.id) : `apt_${Date.now()}_${idx}`,
+          title: raw.title ? String(raw.title).trim() : 'ไม่มีหัวข้อ',
+          category: normalizeCategory(raw.category),
+          date: normalizeDateStr(raw.date),
+          startTime: normalizeTimeStr(raw.startTime),
+          endTime: normalizeTimeStr(raw.endTime),
+          contact: raw.contact ? String(raw.contact).trim() : '',
+          location: raw.location ? String(raw.location).trim() : '',
+          status: normalizeStatus(raw.status),
+          note: raw.note !== undefined && raw.note !== null
+            ? String(raw.note).trim()
+            : (raw.notes ? String(raw.notes).trim() : '')
+        };
+      }
+
+      function formatThaiDate(dateStr, full = false) {
+        if (!dateStr) return '-';
+        const clean = normalizeDateStr(dateStr);
+        const parts = clean.split('-').map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return clean;
+        const dateObj = new Date(parts[0], parts[1] - 1, parts[2]);
+        return new Intl.DateTimeFormat('th-TH', {
+          weekday: full ? 'long' : 'short',
+          day: 'numeric',
+          month: full ? 'long' : 'short',
+          year: 'numeric'
+        }).format(dateObj);
+      }
+
+      function startLiveClock() {
+        const update = () => {
+          const now = new Date();
+          document.getElementById('live-thai-date').textContent = new Intl.DateTimeFormat('th-TH', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+          }).format(now);
+
+          document.getElementById('live-clock').textContent =
+            now.toLocaleTimeString('th-TH', { hour12: false }) + ' น.';
+        };
+        update();
+        setInterval(update, 1000);
+      }
+
+      function escapeHtml(text) {
+        if (!text) return '';
+        return String(text)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      // ==================== โหลดข้อมูลจาก GOOGLE SHEETS / LOCALSTORAGE ====================
+
+      function loadFromLocalStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed)
+            ? parsed.map((item, idx) => normalizeAppointmentRecord(item, idx))
+            : [];
+        } catch (err) {
+          console.error('อ่านข้อมูลจาก LocalStorage ไม่สำเร็จ:', err);
+          return [];
+        }
+      }
+
+      async function loadAppointments() {
+        const refreshIcon = document.getElementById('viewer-refresh-icon');
+
+        if (isOnlineMode()) {
+          isLoading = true;
+          updateSyncBadge('กำลังโหลดข้อมูล...', 'loading');
+          if (refreshIcon) refreshIcon.classList.add('animate-spin');
+          renderSchedule();
+
+          try {
+            const separator = WEB_APP_URL.includes('?') ? '&' : '?';
+            const url = `${WEB_APP_URL.trim()}${separator}_t=${Date.now()}`;
+
+            const response = await fetch(url, { method: 'GET' });
+            if (!response.ok) {
+              throw new Error(`HTTP Error: ${response.status}`);
+            }
+
+            const data = await response.json();
+            const rawList = Array.isArray(data)
+              ? data
+              : (Array.isArray(data.appointments) ? data.appointments : []);
+
+            appointments = rawList.map((item, idx) => normalizeAppointmentRecord(item, idx));
+
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(appointments));
+            } catch (e) { /* ข้ามหากพื้นที่เต็ม */ }
+
+            updateSyncBadge('เชื่อมต่อ Google Sheets แล้ว', 'idle');
+          } catch (err) {
+            console.error('โหลดข้อมูลจาก Google Sheets ไม่สำเร็จ:', err);
+            appointments = loadFromLocalStorage();
+            updateSyncBadge('ดึงข้อมูลออนไลน์ไม่สำเร็จ (แสดงข้อมูลสำรอง)', 'error');
+          } finally {
+            isLoading = false;
+            if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+            renderSchedule();
+          }
+        } else {
+          updateSyncBadge('โหมดออฟไลน์', 'idle');
+          appointments = loadFromLocalStorage();
+          renderSchedule();
+        }
+      }
+
+      // ==================== การแสดงผลตารางและไทม์ไลน์ ====================
+
+      function updateViewerStats() {
+        const today = getLocalDateISO(0);
+        document.getElementById('view-stat-today').textContent = appointments.filter((a) => a.date === today).length;
+        document.getElementById('view-stat-pending').textContent = appointments.filter((a) => a.status === 'pending').length;
+        document.getElementById('view-stat-completed').textContent = appointments.filter((a) => a.status === 'completed').length;
+        document.getElementById('view-stat-total').textContent = appointments.length;
+      }
+
+      function getFilteredList() {
+        const today = getLocalDateISO(0);
+        const q = state.search.trim().toLowerCase();
+
+        return appointments
+          .filter((item) => {
+            if (state.range === 'today' && item.date !== today) return false;
+            if (state.range === 'upcoming' && item.date < today) return false;
+            if (state.category !== 'all' && item.category !== state.category) return false;
+            if (state.status !== 'all' && item.status !== state.status) return false;
+
+            if (q) {
+              const searchable = [item.title, item.category, item.contact, item.location, item.note]
+                .filter(Boolean)
+                .join(' ')
+                .toLowerCase();
+              if (!searchable.includes(q)) return false;
+            }
+            return true;
+          })
+          .sort((a, b) => `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`));
+      }
+
+      function renderLocationCell(location) {
+        if (!location) return '<span class="text-slate-400">-</span>';
+        const trimmed = location.trim();
+        if (/^https?:\/\//i.test(trimmed)) {
+          return `
+            <a href="${escapeHtml(trimmed)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span>ประชุมออนไลน์</span>
+            </a>`;
+        }
+        return `<span class="text-xs sm:text-sm text-slate-700">${escapeHtml(trimmed)}</span>`;
+      }
+
+      function buildGoogleCalendarUrl(item) {
+        const cleanDate = item.date.replace(/-/g, '');
+        const cleanStart = item.startTime.replace(/:/g, '').padEnd(4, '0');
+        const cleanEnd = item.endTime.replace(/:/g, '').padEnd(4, '0');
+
+        const start = `${cleanDate}T${cleanStart}00`;
+        const end = `${cleanDate}T${cleanEnd}00`;
+        const details = [
+          `หมวดหมู่: ${item.category}`,
+          item.contact ? `ผู้ติดต่อ: ${item.contact}` : '',
+          item.note ? `หมายเหตุ: ${item.note}` : ''
+        ]
+          .filter(Boolean)
+          .join('\n');
+
+        const params = new URLSearchParams({
+          action: 'TEMPLATE',
+          text: item.title,
+          dates: `${start}/${end}`,
+          details,
+          location: item.location || ''
+        });
+        return `https://calendar.google.com/calendar/render?${params.toString()}`;
+      }
+
+      function renderSchedule() {
+        updateViewerStats();
+
+        const loadingState = document.getElementById('viewer-loading-state');
+        const tableContainer = document.getElementById('table-view-container');
+        const timelineContainer = document.getElementById('timeline-view-container');
+        const emptyState = document.getElementById('viewer-empty-state');
+
+        if (isLoading) {
+          loadingState.classList.remove('hidden');
+          tableContainer.classList.add('hidden');
+          timelineContainer.classList.add('hidden');
+          emptyState.classList.add('hidden');
+          return;
+        }
+
+        loadingState.classList.add('hidden');
+        const filtered = getFilteredList();
+
+        if (filtered.length === 0) {
+          tableContainer.classList.add('hidden');
+          timelineContainer.classList.add('hidden');
+          emptyState.classList.remove('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+        const today = getLocalDateISO(0);
+        const tomorrow = getLocalDateISO(1);
+
+        if (state.view === 'table') {
+          tableContainer.classList.remove('hidden');
+          timelineContainer.classList.add('hidden');
+
+          document.getElementById('schedule-table-body').innerHTML = filtered
+            .map((item) => {
+              const catClass = CATEGORY_BADGES[item.category] || 'bg-slate-100 text-slate-700 border-slate-300';
+              const statusClass = STATUS_BADGES[item.status] || STATUS_BADGES.pending;
+              const statusText = STATUS_LABELS[item.status] || 'รอดำเนินการ';
+              const isToday = item.date === today;
+              const isTomorrow = item.date === tomorrow;
+              const isCanceled = item.status === 'cancelled';
+
+              return `
+                <tr class="hover:bg-slate-50/90 transition-colors ${isToday ? 'bg-indigo-50/25' : ''} ${isCanceled ? 'opacity-60' : ''}">
+                  <td class="py-4 px-5 align-top whitespace-nowrap">
+                    <div class="font-semibold text-slate-900">${formatThaiDate(item.date)}</div>
+                    ${
+                      isToday
+                        ? '<span class="inline-block mt-1 px-2 py-0.5 text-[10px] font-bold bg-indigo-600 text-white rounded-md">วันนี้</span>'
+                        : isTomorrow
+                        ? '<span class="inline-block mt-1 px-2 py-0.5 text-[10px] font-bold bg-sky-100 text-sky-700 rounded-md">พรุ่งนี้</span>'
+                        : ''
+                    }
+                  </td>
+
+                  <td class="py-4 px-4 align-top whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs sm:text-sm font-semibold">
+                      ${escapeHtml(item.startTime)} - ${escapeHtml(item.endTime)} น.
+                    </span>
+                  </td>
+
+                  <td class="py-4 px-4 align-top min-w-[230px]">
+                    <div class="font-bold text-slate-900 ${isCanceled ? 'line-through' : ''}">
+                      ${escapeHtml(item.title)}
+                    </div>
+                    ${
+                      item.contact
+                        ? `<div class="text-xs text-slate-600 mt-1">ผู้ติดต่อ/หน่วยงาน: <span class="font-medium">${escapeHtml(item.contact)}</span></div>`
+                        : ''
+                    }
+                    ${
+                      item.note
+                        ? `<div class="text-xs text-slate-500 mt-1 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">${escapeHtml(item.note)}</div>`
+                        : ''
+                    }
+                  </td>
+
+                  <td class="py-4 px-4 align-top whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-lg border ${catClass}">
+                      ${escapeHtml(item.category)}
+                    </span>
+                  </td>
+
+                  <td class="py-4 px-4 align-top">
+                    ${renderLocationCell(item.location)}
+                  </td>
+
+                  <td class="py-4 px-4 align-top whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-full border ${statusClass}">
+                      ${escapeHtml(statusText)}
+                    </span>
+                  </td>
+
+                  <td class="no-print py-4 px-5 align-top text-right whitespace-nowrap">
+                    <a
+                      href="${buildGoogleCalendarUrl(item)}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="เพิ่มลง Google Calendar"
+                      class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition-colors"
+                    >
+                      <span>+ ปฏิทิน</span>
+                    </a>
+                  </td>
+                </tr>
+              `;
+            })
+            .join('');
+        } else {
+          // มุมมองจัดกลุ่มแยกตามรายวัน (Timeline)
+          tableContainer.classList.add('hidden');
+          timelineContainer.classList.remove('hidden');
+
+          const grouped = filtered.reduce((acc, item) => {
+            if (!acc[item.date]) acc[item.date] = [];
+            acc[item.date].push(item);
+            return acc;
+          }, {});
+
+          timelineContainer.innerHTML = Object.keys(grouped)
+            .sort()
+            .map((dateKey) => {
+              const dayItems = grouped[dateKey];
+              const isToday = dateKey === today;
+              const isTomorrow = dateKey === tomorrow;
+
+              return `
+                <div class="bg-white rounded-2xl border ${isToday ? 'border-indigo-300 ring-2 ring-indigo-500/10' : 'border-slate-200'} shadow-xs overflow-hidden">
+                  <div class="px-5 py-3.5 ${isToday ? 'bg-indigo-600 text-white' : 'bg-slate-50 text-slate-800 border-b border-slate-200'} flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                      <h2 class="text-base font-bold font-heading">${formatThaiDate(dateKey, true)}</h2>
+                      ${isToday ? '<span class="px-2 py-0.5 text-xs font-bold bg-white text-indigo-700 rounded-full">วันนี้</span>' : ''}
+                      ${isTomorrow ? '<span class="px-2 py-0.5 text-xs font-bold bg-sky-100 text-sky-800 rounded-full">พรุ่งนี้</span>' : ''}
+                    </div>
+                    <span class="text-xs font-semibold ${isToday ? 'text-indigo-100' : 'text-slate-500'}">${dayItems.length} รายการ</span>
+                  </div>
+
+                  <div class="divide-y divide-slate-100">
+                    ${dayItems
+                      .map((item) => {
+                        const barColor = CATEGORY_BARS[item.category] || 'bg-slate-500';
+                        const catClass = CATEGORY_BADGES[item.category] || 'bg-slate-100 text-slate-700 border-slate-300';
+                        const statusClass = STATUS_BADGES[item.status] || STATUS_BADGES.pending;
+                        const statusText = STATUS_LABELS[item.status] || 'รอดำเนินการ';
+                        return `
+                          <div class="relative p-4 sm:p-5 pl-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/70 transition-colors">
+                            <div class="absolute inset-y-0 left-0 w-1.5 ${barColor}"></div>
+
+                            <div class="space-y-1.5 flex-1">
+                              <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-sm font-bold text-indigo-700 font-heading">
+                                  ${escapeHtml(item.startTime)} - ${escapeHtml(item.endTime)} น.
+                                </span>
+                                <span class="px-2.5 py-0.5 text-xs font-semibold rounded-lg border ${catClass}">
+                                  ${escapeHtml(item.category)}
+                                </span>
+                                <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full border ${statusClass}">
+                                  ${escapeHtml(statusText)}
+                                </span>
+                              </div>
+
+                              <h3 class="text-base font-bold text-slate-900">${escapeHtml(item.title)}</h3>
+
+                              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-slate-600">
+                                ${item.contact ? `<span>👤 ${escapeHtml(item.contact)}</span>` : ''}
+                                ${item.location ? `<span>📍 ${renderLocationCell(item.location)}</span>` : ''}
+                              </div>
+
+                              ${
+                                item.note
+                                  ? `<p class="text-xs text-slate-500 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100 mt-1">${escapeHtml(item.note)}</p>`
+                                  : ''
+                              }
+                            </div>
+
+                            <div class="no-print shrink-0">
+                              <a
+                                href="${buildGoogleCalendarUrl(item)}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition-colors"
+                              >
+                                <span>+ เพิ่มลง Google Calendar</span>
+                              </a>
+                            </div>
+                          </div>
+                        `;
+                      })
+                      .join('')}
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+        }
+      }
+
+      // ==================== ผูกเหตุการณ์ (EVENT LISTENERS) ====================
+
+      function bindEvents() {
+        const refreshBtn = document.getElementById('btn-viewer-refresh');
+        if (refreshBtn) {
+          refreshBtn.addEventListener('click', () => {
+            loadAppointments();
+          });
+        }
+
+        document.querySelectorAll('.range-tab').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.range = btn.dataset.range;
+            document.querySelectorAll('.range-tab').forEach((t) => {
+              const active = t === btn;
+              t.classList.toggle('bg-white', active);
+              t.classList.toggle('text-indigo-600', active);
+              t.classList.toggle('font-semibold', active);
+              t.classList.toggle('shadow-xs', active);
+              t.classList.toggle('text-slate-600', !active);
+              t.classList.toggle('font-medium', !active);
+            });
+            renderSchedule();
+          });
+        });
+
+        document.querySelectorAll('.view-tab').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.view = btn.dataset.view;
+            document.querySelectorAll('.view-tab').forEach((t) => {
+              const active = t === btn;
+              t.classList.toggle('bg-white', active);
+              t.classList.toggle('text-slate-900', active);
+              t.classList.toggle('font-semibold', active);
+              t.classList.toggle('shadow-xs', active);
+              t.classList.toggle('text-slate-600', !active);
+              t.classList.toggle('font-medium', !active);
+            });
+            renderSchedule();
+          });
+        });
+
+        document.getElementById('viewer-search').addEventListener('input', (e) => {
+          state.search = e.target.value;
+          renderSchedule();
+        });
+        document.getElementById('viewer-category').addEventListener('change', (e) => {
+          state.category = e.target.value;
+          renderSchedule();
+        });
+        document.getElementById('viewer-status').addEventListener('change', (e) => {
+          state.status = e.target.value;
+          renderSchedule();
+        });
+
+        window.addEventListener('storage', (e) => {
+          if (e.key === STORAGE_KEY) {
+            appointments = loadFromLocalStorage();
+            renderSchedule();
+          }
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        startLiveClock();
+        bindEvents();
+        loadAppointments();
+      });
+    })();
+  </script>
+</body>
+</html>
