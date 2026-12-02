@@ -116,7 +116,7 @@
         </button>
 
         <a
-          href="admin_portal_1.2.html"
+          href="ลงนัด.html"
           class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-2 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-semibold text-white bg-slate-800 hover:bg-slate-900 active:bg-slate-950 rounded-xl shadow-xs transition-colors"
         >
           <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -201,7 +201,7 @@
           <input
             type="text"
             id="viewer-search"
-            placeholder="ค้นหาหัวข้อ, มอบหมาย, ผู้ติดต่อ, สถานที่..."
+            placeholder="ค้นหาหัวข้อ, มอบหมาย, ผู้ติดต่อ, เบอร์โทร, เครื่องแต่งกาย, สถานที่..."
             class="w-full pl-9 pr-8 py-1.5 sm:py-2 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-lg sm:rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
           />
           <button
@@ -313,7 +313,7 @@
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
     // =========================================================================
-    // ตั้งค่าการเชื่อมต่อ GOOGLE SHEETS (ลิงก์เดียวกับหน้า admin_portal_1.2.html)
+    // ตั้งค่าการเชื่อมต่อ GOOGLE SHEETS (ลิงก์เดียวกับหน้า ลงนัด.html)
     // =========================================================================
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxtQjcukM2mFK3X9J07lOJSlDPH17P2JP4DRcwc5fLsACW0p_A-s531uXmTpRb8jd4d/exec";
 
@@ -517,6 +517,12 @@
           startTime: normalizeTimeStr(raw.startTime),
           endTime: normalizeTimeStr(raw.endTime),
           contact: raw.contact ? String(raw.contact).trim() : '',
+          phone: raw.phone !== undefined && raw.phone !== null
+            ? String(raw.phone).trim()
+            : (raw.contactPhone ? String(raw.contactPhone).trim() : (raw.tel ? String(raw.tel).trim() : '')),
+          attire: raw.attire !== undefined && raw.attire !== null
+            ? String(raw.attire).trim()
+            : (raw.dressCode ? String(raw.dressCode).trim() : (raw.clothing ? String(raw.clothing).trim() : '')),
           location: raw.location ? String(raw.location).trim() : '',
           assignedTo: String(localAssigned || serverAssigned || '').trim(),
           status: normalizeStatus(raw.status),
@@ -654,7 +660,7 @@
             if (state.status !== 'all' && item.status !== state.status) return false;
 
             if (q) {
-              const searchable = [item.title, item.category, item.contact, item.location, item.assignedTo, item.note]
+              const searchable = [item.title, item.category, item.contact, item.phone, item.attire, item.location, item.assignedTo, item.note]
                 .filter(Boolean)
                 .join(' ')
                 .toLowerCase();
@@ -663,6 +669,24 @@
             return true;
           })
           .sort((a, b) => `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`));
+      }
+
+      function renderPhoneLink(phone) {
+        if (!phone) return '';
+        const trimmed = phone.trim();
+        const telHref = trimmed.replace(/[^0-9+]/g, '');
+        return `<a href="tel:${escapeHtml(telHref)}" class="inline-flex items-center gap-1 text-indigo-600 hover:text-indigo-800 font-medium underline decoration-indigo-300 underline-offset-2">📞 ${escapeHtml(trimmed)}</a>`;
+      }
+
+      function renderAttireBadge(attire) {
+        if (!attire) return '';
+        return `
+          <div class="mt-1.5">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-violet-50 text-violet-800 border border-violet-200 text-xs font-medium">
+              👔 เครื่องแต่งกาย: ${escapeHtml(attire.trim())}
+            </span>
+          </div>
+        `;
       }
 
       function renderLocationCell(location) {
@@ -702,7 +726,7 @@
           `;
         }
 
-        // กล่องมอบหมายสำหรับมือถือและมุมมองรายวัน (มองเห็นชัดเจน 100%)
+        // กล่องมอบหมายสำหรับมือถือและมุมมองรายวัน
         return `
           <div class="mt-2.5 flex items-center gap-2 rounded-xl px-3 py-2 border transition-colors ${
             hasValue
@@ -750,6 +774,8 @@
           `หมวดหมู่: ${item.category}`,
           item.assignedTo ? `มอบหมาย: ${item.assignedTo}` : '',
           item.contact ? `ผู้ติดต่อ: ${item.contact}` : '',
+          item.phone ? `เบอร์โทรผู้ติดต่อ: ${item.phone}` : '',
+          item.attire ? `เครื่องแต่งกาย: ${item.attire}` : '',
           item.note ? `หมายเหตุ: ${item.note}` : ''
         ]
           .filter(Boolean)
@@ -839,19 +865,21 @@
                     </span>
                   </td>
 
-                  <!-- 3. หัวข้อนัดหมาย + ผู้ติดต่อ + สถานที่ + หมายเหตุ + ช่องมอบหมายบนมือถือ -->
-                  <td class="block lg:table-cell lg:py-3.5 lg:px-3 align-top lg:min-w-[210px]">
+                  <!-- 3. หัวข้อนัดหมาย + ผู้ติดต่อ + เบอร์โทร + เครื่องแต่งกาย + สถานที่ + หมายเหตุ + ช่องมอบหมายบนมือถือ -->
+                  <td class="block lg:table-cell lg:py-3.5 lg:px-3 align-top lg:min-w-[230px]">
                     <div class="font-bold text-sm sm:text-base lg:text-sm text-slate-900 leading-snug break-words ${isCanceled ? 'line-through' : ''}">
                       ${escapeHtml(item.title)}
                     </div>
                     ${
-                      (item.contact || item.location)
+                      (item.contact || item.phone || item.location)
                         ? `<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 mt-1">
                             ${item.contact ? `<span class="break-words">👤 ${escapeHtml(item.contact)}</span>` : ''}
+                            ${item.phone ? `<span>${renderPhoneLink(item.phone)}</span>` : ''}
                             ${item.location ? `<span class="lg:hidden inline-flex items-center gap-1 break-words">📍 ${renderLocationCell(item.location)}</span>` : ''}
                           </div>`
                         : ''
                     }
+                    ${renderAttireBadge(item.attire)}
                     ${
                       item.note
                         ? `<div class="text-xs text-slate-600 mt-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100 leading-relaxed break-words">${escapeHtml(item.note)}</div>`
@@ -970,13 +998,16 @@
                               </h3>
 
                               ${
-                                (item.contact || item.location)
+                                (item.contact || item.phone || item.location)
                                   ? `<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-600">
                                       ${item.contact ? `<span class="break-words">👤 ${escapeHtml(item.contact)}</span>` : ''}
+                                      ${item.phone ? `<span>${renderPhoneLink(item.phone)}</span>` : ''}
                                       ${item.location ? `<span class="inline-flex items-center gap-1 break-words">📍 ${renderLocationCell(item.location)}</span>` : ''}
                                     </div>`
                                   : ''
                               }
+
+                              ${renderAttireBadge(item.attire)}
 
                               ${
                                 item.note
@@ -1035,7 +1066,6 @@
             clearBtn.classList.toggle('inline-flex', hasValue);
           }
         } else {
-          // ช่องในตารางเดสก์ท็อป
           inputEl.classList.toggle('bg-indigo-50/80', hasValue);
           inputEl.classList.toggle('border-indigo-300', hasValue);
           inputEl.classList.toggle('text-indigo-950', hasValue);
@@ -1058,14 +1088,12 @@
       }
 
       function bindEvents() {
-        // บันทึกค่าในช่อง "มอบหมาย" อัตโนมัติเมื่อพิมพ์หรือแก้ไข
         document.addEventListener('input', (e) => {
           if (e.target && e.target.matches('.assign-input')) {
             handleAssignInputUpdate(e.target);
           }
         });
 
-        // ปุ่มล้างชื่อผู้รับมอบหมายบนมือถือ
         document.addEventListener('click', (e) => {
           const clearBtn = e.target && e.target.closest('[data-clear-assign]');
           if (clearBtn) {
@@ -1163,7 +1191,6 @@
           renderSchedule();
         });
 
-        // ปุ่มลอยเลื่อนกลับขึ้นด้านบน
         const scrollTopBtn = document.getElementById('btn-scroll-top');
         window.addEventListener('scroll', () => {
           if (window.scrollY > 300) {
